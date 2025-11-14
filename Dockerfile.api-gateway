@@ -1,0 +1,76 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Install NestJS CLI globally
+RUN npm install -g @nestjs/cli
+
+# Copy package files and install dependencies
+COPY package*.json ./
+COPY tsconfig*.json ./
+COPY nest-cli.json ./
+RUN npm ci
+
+# Copy entire project source
+COPY . .
+
+# Build API Gateway application
+RUN npm run build:api-gateway
+
+# Production stage
+FROM node:18-alpine AS production
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001
+
+WORKDIR /app
+
+# Copy package files and install dependencies (including dev dependencies for migrations)
+COPY package*.json ./
+RUN npm ci
+
+# Copy built application from builder stage
+COPY --from=builder /app/apps/api-gateway/dist ./apps/api-gateway/dist
+COPY --from=builder /app/libs ./libs
+# Copy docs folder for documentation service
+COPY --from=builder /app/docs ./docs
+# Copy migrations folder for tenant database setup
+COPY --from=builder /app/migrations ./migrations
+# Copy compiled entity files for migrations
+COPY --from=builder /app/libs/entity ./libs/entity
+# Copy saas-apps folder for integration manifests
+COPY --from=builder /app/saas-apps ./saas-apps
+
+# Expose port for API Gateway
+EXPOSE 3000
+
+# Set default environment variables (non-sensitive defaults only)
+ENV NODE_ENV=production \
+    PORT=3000 \
+    POSTGRES_HOST=postgres \
+    POSTGRES_PORT=5432 \
+    POSTGRES_USER=postgres \
+    POSTGRES_DB=sspm_central_db \
+    REDIS_HOST=redis \
+    REDIS_PORT=6379 \
+    USER_SERVICE_URL=staging-sspm-user-service.staging.local:50051 \
+    USER_SERVICE_PKG=user \
+    AWS_REGION=ap-south-1 \
+    THROTTLE_TTL=60000 \
+    THROTTLE_LIMIT=10
+
+
+# Environment variables that must be provided at runtime:
+# - POSTGRES_PASSWORD
+# - JWT_SECRET (if using JWT auth)
+# - AWS credentials (if using AWS services)
+
+# Change ownership to non-root user
+RUN chown -R nestjs:nodejs /app
+
+# Switch to non-root user
+USER nestjs
+
+# Start API Gateway
+CMD ["node", "apps/api-gateway/dist/main.js"]

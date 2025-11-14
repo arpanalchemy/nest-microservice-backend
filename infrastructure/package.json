@@ -1,0 +1,26 @@
+{
+  "name": "sspm-backend-infrastructure",
+  "version": "1.0.0",
+  "description": "Infrastructure as Code for SSPM Backend",
+  "main": "index.ts",
+  "scripts": {
+    "build": "tsc",
+    "deploy": "pulumi up",
+    "destroy": "pulumi destroy"
+  },
+  "keywords": [
+    "pulumi",
+    "aws",
+    "infrastructure"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@pulumi/aws": "^6.0.0",
+    "@pulumi/awsx": "^2.0.0",
+    "@pulumi/pulumi": "^3.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

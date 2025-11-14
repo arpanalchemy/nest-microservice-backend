@@ -1,0 +1,63 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Install NestJS CLI globally
+RUN npm install -g @nestjs/cli
+
+# Copy package files and install dependencies
+COPY package*.json ./
+COPY tsconfig*.json ./
+COPY nest-cli.json ./
+RUN npm ci
+
+# Copy entire project source
+COPY . .
+
+# Build User Service application
+RUN npm run build:user-service
+
+
+# Production stage
+FROM node:18-alpine AS production
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001
+
+WORKDIR /app
+
+# Copy package files and install production dependencies only
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy built application from builder stage
+COPY --from=builder /app/apps/user-service/dist ./apps/user-service/dist
+COPY --from=builder /app/libs ./libs
+# Copy migrations folder for tenant database setup
+COPY --from=builder /app/migrations ./migrations
+
+# Expose port for User Service
+EXPOSE 50051
+
+# Set default environment variables (non-sensitive defaults only)
+ENV NODE_ENV=staging \
+    USER_SERVICE_PORT=50051 \
+    POSTGRES_HOST=postgres \
+    POSTGRES_PORT=5432 \
+    POSTGRES_USER=postgres \
+    POSTGRES_DB=sspm_central_db \
+    USER_SERVICE_PKG=user \
+    USER_SERVICE_URL=staging-sspm-user-service.staging.local:50051
+
+# Environment variables that must be provided at runtime:
+# - POSTGRES_PASSWORD
+
+# Change ownership to non-root user
+RUN chown -R nestjs:nodejs /app
+
+# Switch to non-root user
+USER nestjs
+
+# Start User Service
+CMD ["node", "apps/user-service/dist/main.js"]

@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package user;
+
+import "base.proto";
+
+// User response with flattened structure
+message UserResponse {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string createdAt = 4;
+  string updatedAt = 5;
+  string role = 6;
+  string invitedById = 7;
+  bool active = 8;
+  string lastActivity = 10;
+  UserResponse invitedBy = 9;
+  string authMethod = 11;
+  bool showGuide = 12;
+}
+
+// Extend base request with user-specific fields
+message CreateUserRequest {
+  string id = 1; // Optional, for external user ids like Cognito
+  string email = 2;
+  string name = 3;
+  string role = 4;
+  string invitedById = 5;
+  bool active = 6;
+  string lastActivity = 7;
+  string authMethod = 8;
+  bool showGuide = 9;
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string role = 4;
+  string invitedById = 5;
+  bool active = 6;
+  string lastActivity = 7;
+  bool showGuide = 8;
+}
+
+message ListUsersResponse {
+  repeated UserResponse items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 results = 5;
+}
+
+message UserNameCount {
+  string name = 1;
+  int32 characters = 2;
+  int32 symbols = 3;
+}
+
+message ListUsersWithNameCountResponse {
+  repeated UserNameCount items = 1;
+  int32 total = 2;
+}
+
+message ToggleUserActiveRequest {
+  string id = 1;
+}
+
+// User service that implements base service methods
+service UserService {
+  rpc CreateUser (CreateUserRequest) returns (UserResponse);
+  rpc GetUser (base.BaseRequest) returns (UserResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+  rpc DeleteUser (base.BaseRequest) returns (base.BaseDeleteResponse);
+  rpc ListUsers (base.BaseListRequest) returns (ListUsersResponse);
+  rpc ListUsersWithNameCount (base.BaseListRequest) returns (ListUsersWithNameCountResponse);
+  rpc ToggleUserActive (ToggleUserActiveRequest) returns (base.BaseResponse);
+} 

@@ -1,0 +1,44 @@
+syntax = "proto3";
+import "google/protobuf/struct.proto";
+
+package base;
+
+// Common message types that can be reused across different services
+message BaseResponse {
+  string id = 1;
+  string createdAt = 2;
+  string updatedAt = 3;
+}
+
+message BaseRequest {
+  string id = 1;
+}
+
+message BaseListRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search = 3;
+  string sortBy = 4;
+  map<string, string> filters = 5; // Arbitrary JS object
+}
+
+message BaseListResponse {
+  repeated BaseResponse items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 results = 5;
+}
+
+message BaseDeleteResponse {
+  bool success = 1;
+}
+
+// Common service methods that can be implemented by different services
+service BaseService {
+  rpc Create (BaseRequest) returns (BaseResponse);
+  rpc Get (BaseRequest) returns (BaseResponse);
+  rpc Update (BaseRequest) returns (BaseResponse);
+  rpc Delete (BaseRequest) returns (BaseDeleteResponse);
+  rpc List (BaseListRequest) returns (BaseListResponse);
+} 

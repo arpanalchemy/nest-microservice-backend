@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:13
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sspm_central_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - --no-cache
+      tags:
+        - user-service:local
+    command: user-service
+    environment:
+      - NODE_ENV=development
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=sspm_central_db
+      - USER_SERVICE_PORT=50051
+      - USER_SERVICE_PKG=user
+      - USER_SERVICE_URL=user-service:50051
+    ports:
+      - '50051:50051'
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - --no-cache
+      tags:
+        - api-gateway:local
+    command: api-gateway
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+      # Database connection - standardized variable names
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=sspm_central_db
+      # Redis connection
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # User service connection with ECS service discovery naming pattern
+      - USER_SERVICE_URL=user-service:50051
+    ports:
+      - '3000:3000'
+    depends_on:
+      - user-service
+      - postgres
+      - redis
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
