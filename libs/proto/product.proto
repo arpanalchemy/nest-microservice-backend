@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package product;
+
+import "base.proto";
+
+// Product response
+message ProductResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string price = 4; // Decimal as string
+  string sku = 5;
+  int32 stockQuantity = 6;
+  bool active = 7;
+  string createdAt = 8;
+  string updatedAt = 9;
+}
+
+// Create product request
+message CreateProductRequest {
+  string name = 1;
+  string description = 2;
+  string price = 3; // Decimal as string
+  string sku = 4;
+  int32 stockQuantity = 5;
+  bool active = 6;
+}
+
+// Update product request
+message UpdateProductRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string price = 4; // Decimal as string
+  string sku = 5;
+  int32 stockQuantity = 6;
+  bool active = 7;
+}
+
+// List products response
+message ListProductsResponse {
+  repeated ProductResponse items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 results = 5;
+}
+
+// Product service
+service ProductService {
+  rpc CreateProduct (CreateProductRequest) returns (ProductResponse);
+  rpc GetProduct (base.BaseRequest) returns (ProductResponse);
+  rpc ListProducts (base.BaseListRequest) returns (ListProductsResponse);
+  rpc UpdateProduct (UpdateProductRequest) returns (ProductResponse);
+  rpc DeleteProduct (base.BaseRequest) returns (base.BaseDeleteResponse);
+}
+

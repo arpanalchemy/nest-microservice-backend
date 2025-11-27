@@ -22,6 +22,7 @@ import { Invitation } from '@libs/entity/invitation.entity';
 import { PasswordResetModule } from './modules/password-reset/password-reset.module';
 import { PasswordReset } from './modules/password-reset/password-reset.entity';
 import { DocsModule } from './modules/docs/docs.module';
+import { ProductModule } from './modules/product/product.module';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { DocsModule } from './modules/docs/docs.module';
     UserTenantMapModule,
     InvitationModule,
     PasswordResetModule,
+    ProductModule,
     DocsModule,
   ],
   controllers: [AppController],

@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { User } from '../entity/user.entity';
+import { Product } from '../entity/product.entity';
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
@@ -30,7 +31,7 @@ export class DatabaseService implements OnModuleDestroy {
       username: process.env.POSTGRES_USER || 'postgres',
       password: process.env.POSTGRES_PASSWORD || 'postgres',
       database: tenantDbName,
-      entities: [User], // Add your tenant-specific entities here
+      entities: [User, Product], // Add your tenant-specific entities here
       synchronize: false,
     });
 

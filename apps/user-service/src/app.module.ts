@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UserModule } from './modules/user/user.module';
+import { ProductModule } from './modules/product/product.module';
 import { ConfigModule } from '@nestjs/config';
 import { join } from 'path';
 import { DatabaseModule } from '@libs/database/database.module';
@@ -16,6 +17,7 @@ import { UtilsModule } from '@libs/utils/utils.module';
     }),
     UtilsModule,
     UserModule,
+    ProductModule,
     DatabaseModule,
   ],
   controllers: [TestController],

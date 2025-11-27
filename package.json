@@ -16,7 +16,7 @@
     "dev:user-service": "nest start user-service --watch",
     "dev:api-gateway": "nest start api-gateway --watch",
     "dev:discovery-service": "nest start discovery-service --watch",
-    "dev": "concurrently \"npm run dev:user-service\" \"npm run dev:api-gateway\" \"npm run dev:discovery-service\"",
+    "dev": "concurrently \"npm run dev:user-service\" \"npm run dev:api-gateway\" ",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
